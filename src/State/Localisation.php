@@ -3,9 +3,8 @@
 namespace LaravelEnso\Localisation\State;
 
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Lang;
 use LaravelEnso\Core\Contracts\ProvidesState;
-use LaravelEnso\Helpers\Services\JsonReader;
 use LaravelEnso\Localisation\Models\Language;
 
 class Localisation implements ProvidesState
@@ -35,15 +34,8 @@ class Localisation implements ProvidesState
         return $this->languages
             ->reject(fn ($language) => $language->name === 'en')
             ->mapWithKeys(fn ($language) => [
-                $language->name => $this->lang($language),
+                $language->name => Lang::getLoader()->load($language->name, '*', '*'),
             ]);
-    }
-
-    private function lang(Language $language)
-    {
-        $file = App::langPath("{$language->name}.json");
-
-        return (new JsonReader($file))->array();
     }
 
     private function rtl(): Collection
